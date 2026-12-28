@@ -9,6 +9,7 @@ import { useDuckWorker, WorkerCodecError } from './composables/useDuckWorker';
 import { classifyPayloadKind } from './core/codec';
 import type { CodecMode, CompressLevel, PayloadKind } from './core/types';
 import {
+  buildDecodedFilename,
   consumePendingAction,
   fetchUrlAsFile,
   isExtensionContext,
@@ -218,14 +219,7 @@ async function handleRun() {
       revokeUrl(resultPreview.value?.url ?? null);
 
       const url = URL.createObjectURL(blob);
-      const rawBase = f.name
-        .replace(/\.[^.]+$/, '')
-        .replace(/_duck$/i, '')
-        .trim();
-      const filename =
-        rawBase && rawBase !== 'duck_web'
-          ? `${rawBase}_decoded.${res.ext}`
-          : `duck_recovered.${res.ext}`;
+      const filename = buildDecodedFilename(f.name, res.ext);
 
       resultPreview.value = {
         mode: 'decode',

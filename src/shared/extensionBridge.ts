@@ -74,6 +74,19 @@ function guessFilenameFromUrl(url: string, mimeType: string, fallbackBase: strin
   return `${fallbackBase}.${ext}`;
 }
 
+export function buildDecodedFilename(sourceFilename: string, decodedExt: string): string {
+  const cleanExt = decodedExt.replace(/[^a-zA-Z0-9]+/g, '').toLowerCase() || 'bin';
+  const rawBase = sourceFilename
+    .replace(/\.[^.]+$/, '')
+    .replace(/_duck$/i, '')
+    .trim();
+  const base =
+    rawBase && rawBase !== 'duck_web'
+      ? `${rawBase}_decoded`
+      : 'duck_recovered';
+  return `${base}.${cleanExt}`.replace(/[<>:"/\\|?*]+/g, '_');
+}
+
 export async function triggerDownload(url: string, filename: string): Promise<void> {
   const safeName = filename.replace(/[<>:"/\\|?*]+/g, '_') || 'duck_recovered.bin';
   if (isExtensionContext() && chrome.downloads?.download) {
